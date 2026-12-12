@@ -1,0 +1,8 @@
+node_modules
+dist
+.DS_Store
+assets/raw
+.venv-tools
+animal_pics
+assets/candidates
+__pycache__
