@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_W, GAME_H, EASY_AFTER, SKIP_AFTER } from '../config/settings';
+import { GAME_W, GAME_H, EASY_AFTER, SKIP_AFTER, BLEED } from '../config/settings';
 import { stationById, LAST_STATION, Station } from '../config/stations';
 import { Save } from './save';
 import { sfx } from './sfx';
@@ -38,13 +38,12 @@ export abstract class BaseGame extends Phaser.Scene {
 
   /** Top bar: back-to-map button (left), station name, optional status text (right). Depth 500. */
   protected addHud(status = '') {
-    const bar = this.add.rectangle(GAME_W / 2, 38, GAME_W, 76, COLORS.navy, 0.55).setDepth(500);
-    bar.setScrollFactor(0);
+    this.add.rectangle(GAME_W / 2, (BLEED.y + 76) / 2, BLEED.w, 76 - BLEED.y, COLORS.navy, 0.55).setDepth(500);
     const back = this.add
       .text(18, 38, '‹ Karte', outlined(26))
       .setOrigin(0, 0.5)
       .setDepth(501)
-      .setScrollFactor(0)
+      
       .setInteractive({ useHandCursor: true });
     back.on('pointerup', () => {
       if (this.ended) return;
@@ -55,9 +54,9 @@ export abstract class BaseGame extends Phaser.Scene {
       .text(GAME_W - 18, 38, status, outlined(28))
       .setOrigin(1, 0.5)
       .setDepth(501)
-      .setScrollFactor(0);
+      ;
     if (this.easy) {
-      this.add.text(GAME_W / 2, 92, 'Leichter Modus', outlined(18, COLORS.yellow)).setOrigin(0.5).setDepth(501).setScrollFactor(0);
+      this.add.text(GAME_W / 2, 92, 'Leichter Modus', outlined(18, COLORS.yellow)).setOrigin(0.5).setDepth(501);
     }
   }
 
@@ -115,20 +114,20 @@ export abstract class BaseGame extends Phaser.Scene {
 
   private showOverlay(title: string, sub: string, buttons: { label: string; color: number; cb: () => void }[]) {
     const D = 2000;
-    this.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x000000, 0.5).setDepth(D).setScrollFactor(0).setInteractive();
+    this.add.rectangle(BLEED.x, BLEED.y, BLEED.w, BLEED.h, 0x000000, 0.5).setOrigin(0).setDepth(D).setInteractive();
     const ph = 300 + buttons.length * 95;
-    panel(this, GAME_W / 2, GAME_H / 2, 440, ph).setDepth(D + 1).setScrollFactor(0);
+    panel(this, GAME_W / 2, GAME_H / 2, 440, ph).setDepth(D + 1);
     const top = GAME_H / 2 - ph / 2;
-    this.add.text(GAME_W / 2, top + 70, title, txt(title.length > 18 ? 34 : 44, COLORS.navy, { align: 'center', wordWrap: { width: 400 } })).setOrigin(0.5).setDepth(D + 2).setScrollFactor(0);
+    this.add.text(GAME_W / 2, top + 70, title, txt(title.length > 18 ? 34 : 44, COLORS.navy, { align: 'center', wordWrap: { width: 400 } })).setOrigin(0.5).setDepth(D + 2);
     this.add
       .text(GAME_W / 2, top + 150, sub, txt(26, COLORS.dark, { align: 'center', wordWrap: { width: 380 } }))
       .setOrigin(0.5)
       .setDepth(D + 2)
-      .setScrollFactor(0);
+      ;
     buttons.forEach((b, i) => {
       button(this, GAME_W / 2, top + 250 + i * 95, b.label, b.cb, { color: b.color })
         .setDepth(D + 3)
-        .setScrollFactor(0);
+        ;
     });
   }
 }

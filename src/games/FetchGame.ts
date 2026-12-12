@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { BLEED } from '../config/settings';
 import { BaseGame } from '../core/BaseGame';
 import { createPet } from '../core/petArt';
 import { sfx } from '../core/sfx';
@@ -62,10 +63,10 @@ export class FetchGame extends BaseGame {
     this.drawHearts();
 
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      if (p.isDown) this.targetX = p.x;
+      if (p.isDown) this.targetX = p.worldX;
     });
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      this.targetX = p.x;
+      this.targetX = p.worldX;
     });
 
     const prompt = this.add
@@ -169,20 +170,20 @@ export class FetchGame extends BaseGame {
         bands,
         i,
       );
-      g.fillStyle(Phaser.Display.Color.GetColor(c.r, c.g, c.b)).fillRect(0, i * 40, W, 41);
+      g.fillStyle(Phaser.Display.Color.GetColor(c.r, c.g, c.b)).fillRect(BLEED.x, i === 0 ? BLEED.y : i * 40, BLEED.w, 41 + (i === 0 ? -BLEED.y : 0));
     }
     g.fillStyle(0xffe27a, 0.35).fillCircle(90, 190, 62);
     g.fillStyle(0xffd23f).fillCircle(90, 190, 40);
     // river
-    g.fillStyle(0x3b8fc4).fillRect(0, 400, W, 250);
-    g.fillStyle(0x56a8d8).fillRect(0, 400, W, 60);
-    g.fillStyle(0x2f7fb3).fillRect(0, 560, W, 90);
+    g.fillStyle(0x3b8fc4).fillRect(BLEED.x, 400, BLEED.w, 250);
+    g.fillStyle(0x56a8d8).fillRect(BLEED.x, 400, BLEED.w, 60);
+    g.fillStyle(0x2f7fb3).fillRect(BLEED.x, 560, BLEED.w, 90);
     // far bank
-    g.fillStyle(0x6fae5a).fillRect(0, 372, W, 30);
+    g.fillStyle(0x6fae5a).fillRect(BLEED.x, 372, BLEED.w, 30);
     g.fillStyle(0x4f8f45);
     for (let x = 10; x < W; x += 54) g.fillCircle(x, 378, 22);
     // beach
-    g.fillStyle(0xe9d8a6).fillRect(0, 640, W, H - 640);
+    g.fillStyle(0xe9d8a6).fillRect(BLEED.x, 640, BLEED.w, H - 640 + 400);
     g.fillStyle(0xd9c58a).fillEllipse(W / 2, 645, W + 80, 30);
     const pebbles = [0xbdb29a, 0xa89f8b, 0xd6cdb8, 0x9c917c];
     for (let i = 0; i < 90; i++) {

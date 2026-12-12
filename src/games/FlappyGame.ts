@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { BLEED } from '../config/settings';
 import { BaseGame } from '../core/BaseGame';
 import { createPet } from '../core/petArt';
 import { sfx } from '../core/sfx';
@@ -136,7 +137,7 @@ export class FlappyGame extends BaseGame {
     const bands = 24;
     for (let i = 0; i < bands; i++) {
       const c = Phaser.Display.Color.Interpolate.ColorWithColor(c1, c2, bands - 1, i);
-      sky.fillStyle(Phaser.Display.Color.GetColor(c.r, c.g, c.b)).fillRect(0, (i * GROUND_Y) / bands, this.W, GROUND_Y / bands + 2);
+      sky.fillStyle(Phaser.Display.Color.GetColor(c.r, c.g, c.b)).fillRect(BLEED.x, i === 0 ? BLEED.y : (i * GROUND_Y) / bands, BLEED.w, GROUND_Y / bands + 2 + (i === 0 ? -BLEED.y : 0));
     }
     // stars + moon
     const st = this.add.graphics().setDepth(1);
@@ -163,9 +164,9 @@ export class FlappyGame extends BaseGame {
     cg.setPosition(380, 790);
     this.castle = cg;
 
-    this.hills1 = this.add.tileSprite(0, 740, this.W, 260, 'fl_hills1').setOrigin(0, 0).setDepth(3);
-    this.hills2 = this.add.tileSprite(0, 810, this.W, 200, 'fl_hills2').setOrigin(0, 0).setDepth(4);
-    this.groundTs = this.add.tileSprite(0, GROUND_Y, this.W, 100, 'fl_ground').setOrigin(0, 0).setDepth(20);
+    this.hills1 = this.add.tileSprite(BLEED.x, 740, BLEED.w, 260, 'fl_hills1').setOrigin(0, 0).setDepth(3);
+    this.hills2 = this.add.tileSprite(BLEED.x, 810, BLEED.w, 200, 'fl_hills2').setOrigin(0, 0).setDepth(4);
+    this.groundTs = this.add.tileSprite(BLEED.x, GROUND_Y, BLEED.w, 320, 'fl_ground').setOrigin(0, 0).setDepth(20);
 
     for (let i = 0; i < 34; i++) {
       const img = this.add

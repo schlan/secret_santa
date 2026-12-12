@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { BLEED } from '../config/settings';
 import { BaseGame } from '../core/BaseGame';
 import { createPet } from '../core/petArt';
 import { sfx } from '../core/sfx';
@@ -166,7 +167,7 @@ export class RunGame extends BaseGame {
     const bands = 20;
     for (let i = 0; i < bands; i++) {
       const c = Phaser.Display.Color.Interpolate.ColorWithColor(c1, c2, bands - 1, i);
-      sky.fillStyle(Phaser.Display.Color.GetColor(c.r, c.g, c.b)).fillRect(0, (i * 700) / bands, this.W, 700 / bands + 2);
+      sky.fillStyle(Phaser.Display.Color.GetColor(c.r, c.g, c.b)).fillRect(BLEED.x, i === 0 ? BLEED.y : (i * 700) / bands, BLEED.w, 700 / bands + 2 + (i === 0 ? -BLEED.y : 0));
     }
     sky.fillStyle(0xfff2b0, 0.5).fillCircle(420, 220, 64);
     sky.fillStyle(0xfff7cc).fillCircle(420, 220, 44);
@@ -180,11 +181,11 @@ export class RunGame extends BaseGame {
       this.clouds.push(g);
     }
 
-    this.trees1 = this.add.tileSprite(0, 640, this.W, 170, 'run_trees1').setOrigin(0, 0).setDepth(2);
-    this.groundTs = this.add.tileSprite(0, GROUND_Y, this.W, 100, 'run_ground').setOrigin(0, 0).setDepth(5);
-    this.river = this.add.tileSprite(0, 900, this.W, 110, 'run_river').setOrigin(0, 0).setDepth(3);
+    this.trees1 = this.add.tileSprite(BLEED.x, 640, BLEED.w, 170, 'run_trees1').setOrigin(0, 0).setDepth(2);
+    this.groundTs = this.add.tileSprite(BLEED.x, GROUND_Y, BLEED.w, 320, 'run_ground').setOrigin(0, 0).setDepth(5);
+    this.river = this.add.tileSprite(BLEED.x, 900, BLEED.w, 110, 'run_river').setOrigin(0, 0).setDepth(3);
     this.add.rectangle(this.W / 2, 900, this.W, 6, 0xffffff, 0.35).setOrigin(0.5, 0).setDepth(4);
-    this.trees2 = this.add.tileSprite(0, 1000, this.W, 80, 'run_trees2').setOrigin(0, 0).setDepth(6);
+    this.trees2 = this.add.tileSprite(BLEED.x, 1000, BLEED.w, 80, 'run_trees2').setOrigin(0, 0).setDepth(6);
     this.add.text(14, 1030, 'Donau & Au', outlined(18)).setDepth(7).setAlpha(0.8);
   }
 

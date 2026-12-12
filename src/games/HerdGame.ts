@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { BLEED } from '../config/settings';
 import { BaseGame } from '../core/BaseGame';
 import { CATS, petById } from '../config/pets';
 import { headKey } from '../core/petArt';
@@ -84,15 +85,15 @@ export class HerdGame extends BaseGame {
     this.tweens.add({ targets: this.hint, alpha: 0.5, yoyo: true, repeat: -1, duration: 700 });
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      this.downX = p.x;
-      this.downY = p.y;
-      this.downValid = p.y > 80;
+      this.downX = p.worldX;
+      this.downY = p.worldY;
+      this.downValid = p.worldY > 80;
     });
     this.input.on('pointerup', (p: Phaser.Input.Pointer) => {
       if (!this.downValid) return;
       this.downValid = false;
-      const dx = p.x - this.downX;
-      const dy = p.y - this.downY;
+      const dx = p.worldX - this.downX;
+      const dy = p.worldY - this.downY;
       if (Math.abs(dx) < 30 && Math.abs(dy) < 30) return;
       if (Math.abs(dx) > Math.abs(dy)) this.turn(dx > 0 ? 1 : -1, 0);
       else this.turn(0, dy > 0 ? 1 : -1);
@@ -109,13 +110,13 @@ export class HerdGame extends BaseGame {
   private drawBackground() {
     const g = this.add.graphics().setDepth(0);
     // forest floor with subtle checker
-    g.fillStyle(0x3f8a49).fillRect(0, 76, this.W, this.H - 76);
+    g.fillStyle(0x3f8a49).fillRect(BLEED.x, 76, BLEED.w, this.H - 76 + 400);
     for (let r = 0; r < ROWS; r++)
       for (let c = 0; c < COLS; c++) {
         g.fillStyle((r + c) % 2 ? 0x4a9a54 : 0x428f4c).fillRect(OX + c * CELL, OY + r * CELL, CELL, CELL);
       }
     // top: tree line
-    g.fillStyle(0x24562f).fillRect(0, 76, this.W, OY - 76 - 14);
+    g.fillStyle(0x24562f).fillRect(BLEED.x, 76, BLEED.w, OY - 76 - 14);
     for (let x = 10; x < this.W + 40; x += 62) {
       const h = 40 + ((x * 7) % 30);
       g.fillStyle(0x6b4a2b).fillRect(x - 5, OY - 40, 10, 26);
@@ -124,8 +125,8 @@ export class HerdGame extends BaseGame {
     }
     // bottom: Danube side arm
     const by = OY + ROWS * CELL + 14;
-    g.fillStyle(0x24562f).fillRect(0, by, this.W, 40);
-    g.fillStyle(0x4aa3c7).fillRect(0, by + 40, this.W, this.H - by - 40);
+    g.fillStyle(0x24562f).fillRect(BLEED.x, by, BLEED.w, 40);
+    g.fillStyle(0x4aa3c7).fillRect(BLEED.x, by + 40, BLEED.w, this.H - by - 40 + 400);
     g.fillStyle(0xffffff, 0.35);
     for (let x = 0; x < this.W; x += 70) {
       g.fillRect(x + ((x / 70) % 2) * 25, by + 70, 36, 4);

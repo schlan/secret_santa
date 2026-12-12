@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_W, GAME_H } from '../config/settings';
+import { VIEW } from '../config/settings';
 import { MAP_W, MAP_H, STATIONS } from '../config/stations';
 import { COLORS, button, confetti, floatText, outlined, txt } from '../core/ui';
 import { Save } from '../core/save';
@@ -29,6 +29,8 @@ interface StationView {
 }
 
 const BG_KEY = 'map-bg';
+/** the baked map reaches this far beyond both sides, so wide phone screens are filled */
+const PAD = 120;
 const AVATAR_OFF_X = -26;
 const AVATAR_OFF_Y = 6;
 
@@ -291,11 +293,13 @@ export class MapScene extends Phaser.Scene {
     this.scrollVel = 0;
     const cam = this.cameras.main;
     cam.setBackgroundColor(0xeaf3f4);
-    cam.setBounds(0, 0, MAP_W, MAP_H);
+    cam.setBounds(-PAD, 0, MAP_W + 2 * PAD, MAP_H);
+    cam.scrollX = -VIEW.offX;
+    this.events.once('view-resize', () => this.scene.restart());
 
     this.buildPath();
     if (!this.textures.exists(BG_KEY)) this.bakeBackground();
-    this.add.image(0, 0, BG_KEY).setOrigin(0, 0).setDepth(0);
+    this.add.image(-PAD, 0, BG_KEY).setOrigin(0, 0).setDepth(0);
     this.addMapTexts();
 
     // state
@@ -321,7 +325,7 @@ export class MapScene extends Phaser.Scene {
     const sp = this.standAt(startIdx);
     this.avatar = this.makeAvatar(sp.x, sp.y);
 
-    cam.scrollY = Phaser.Math.Clamp(s0.mapY - GAME_H * 0.55, 0, MAP_H - GAME_H);
+    cam.scrollY = Phaser.Math.Clamp(s0.mapY - VIEW.h * 0.55, 0, MAP_H - VIEW.h);
     cam.fadeIn(350);
 
     this.buildHud();
@@ -384,8 +388,9 @@ export class MapScene extends Phaser.Scene {
     const inside = (shapes: Phaser.Geom.Polygon[], x: number, y: number) => shapes.some((s) => Phaser.Geom.Polygon.Contains(s, x, y));
 
     // 1 · snowy ground
-    g.fillStyle(0xf4f8f5, 1).fillRect(0, 0, MAP_W, MAP_H);
-    for (let i = 0; i < 120; i++) g.fillStyle(0xffffff, 0.7).fillEllipse(rnd() * MAP_W, rnd() * MAP_H, 30 + rnd() * 60, 10 + rnd() * 14);
+    g.translateCanvas(PAD, 0);
+    g.fillStyle(0xf4f8f5, 1).fillRect(-PAD, 0, MAP_W + 2 * PAD, MAP_H);
+    for (let i = 0; i < 120; i++) g.fillStyle(0xffffff, 0.7).fillEllipse((rnd() * (MAP_W + 2 * PAD) - PAD), rnd() * MAP_H, 30 + rnd() * 60, 10 + rnd() * 14);
 
     // 2 · fields with furrows
     const fieldCols = [0xe5eedd, 0xedf3e5, 0xe1ead8];
@@ -423,7 +428,7 @@ export class MapScene extends Phaser.Scene {
     const islandShapes = M.islands.map((p) => new Phaser.Geom.Polygon(V(p)));
     // waves + ice floes
     for (let i = 0; i < 2500; i++) {
-      const x = rnd() * MAP_W;
+      const x = (rnd() * (MAP_W + 2 * PAD) - PAD);
       const y = MAP_H * 0.6 + rnd() * MAP_H * 0.4;
       if (!inside(waterShapes, x, y) || inside(islandShapes, x, y)) continue;
       if (rnd() < 0.85) {
@@ -503,9 +508,9 @@ export class MapScene extends Phaser.Scene {
     for (const it of items) it.draw();
 
     // 12 · sparkles
-    for (let i = 0; i < 300; i++) g.fillStyle(0xffffff, 0.9).fillCircle(rnd() * MAP_W, rnd() * MAP_H, 0.7 + rnd() * 1.1);
+    for (let i = 0; i < 300; i++) g.fillStyle(0xffffff, 0.9).fillCircle((rnd() * (MAP_W + 2 * PAD) - PAD), rnd() * MAP_H, 0.7 + rnd() * 1.1);
 
-    g.generateTexture(BG_KEY, MAP_W, MAP_H);
+    g.generateTexture(BG_KEY, MAP_W + 2 * PAD, MAP_H);
     g.destroy();
   }
 
@@ -701,7 +706,7 @@ export class MapScene extends Phaser.Scene {
         const p = this.dense[idx];
         const k = Math.min(1, Math.min(t, 1 - t) * 7);
         this.avatar.setPosition(p.x + AVATAR_OFF_X * (1 - k), p.y + AVATAR_OFF_Y * (1 - k));
-        cam.scrollY = Phaser.Math.Clamp(this.avatar.y - GAME_H * 0.55, 0, MAP_H - GAME_H);
+        cam.scrollY = Phaser.Math.Clamp(this.avatar.y - VIEW.h * 0.55, 0, MAP_H - VIEW.h);
         if (t - stepT > 0.07) {
           stepT = t;
           sfx('tap');
@@ -734,15 +739,15 @@ export class MapScene extends Phaser.Scene {
 
   private buildHud() {
     const bar = this.add.graphics().setScrollFactor(0).setDepth(100);
-    bar.fillStyle(COLORS.navy, 0.92).fillRoundedRect(-20, -20, GAME_W + 40, 132, 26);
-    bar.lineStyle(4, 0xffffff, 0.35).beginPath().moveTo(14, 112).lineTo(GAME_W - 14, 112).strokePath();
+    bar.fillStyle(COLORS.navy, 0.92).fillRoundedRect(-20, -20, VIEW.w + 40, 132, 26);
+    bar.lineStyle(4, 0xffffff, 0.35).beginPath().moveTo(14, 112).lineTo(VIEW.w - 14, 112).strokePath();
     this.add.text(20, 14, 'Heimweg nach Orth', outlined(30, COLORS.white, 0x0b1626)).setScrollFactor(0).setDepth(101);
     this.progressText = this.add.text(20, 58, '', txt(22, COLORS.yellow)).setScrollFactor(0).setDepth(101);
     this.progressBar = this.add.graphics().setScrollFactor(0).setDepth(101);
     this.updateProgressHud();
 
     // sound toggle
-    const sx = GAME_W - 44;
+    const sx = VIEW.w - 44;
     const sy = 52;
     this.add.circle(sx, sy, 32, 0xffffff, 0.15).setStrokeStyle(3, 0xffffff, 0.6).setScrollFactor(0).setDepth(101);
     const icon = this.add.text(sx, sy, isMuted() ? '🔇' : '🔊', { fontSize: '34px' }).setOrigin(0.5).setScrollFactor(0).setDepth(102);
@@ -756,7 +761,7 @@ export class MapScene extends Phaser.Scene {
     // light falling snow over the whole screen
     this.add
       .particles(0, 0, 'dot', {
-        x: { min: 0, max: GAME_W },
+        x: { min: 0, max: VIEW.w },
         y: -10,
         lifespan: 8000,
         speedY: { min: 40, max: 90 },
@@ -782,21 +787,21 @@ export class MapScene extends Phaser.Scene {
   }
 
   private showGiftButton() {
-    const b = button(this, GAME_W / 2, 990, Save.giftAccess ? 'Zum Geschenk 🎁' : 'Zum Finale 🎄', () => this.scene.start(Save.endScene), {
+    const b = button(this, VIEW.w / 2, VIEW.h - 90, Save.giftAccess ? 'Zum Geschenk 🎁' : 'Zum Finale 🎄', () => this.scene.start(Save.endScene), {
       width: 380,
       height: 88,
       fontSize: 36,
       color: COLORS.green,
     });
     b.setScrollFactor(0).setDepth(120);
-    this.tweens.add({ targets: b, y: 980, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.tweens.add({ targets: b, y: VIEW.h - 100, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   }
 
   // ------------------------------------------------------------------ input
 
   private setupInput() {
     const cam = this.cameras.main;
-    const maxScroll = MAP_H - GAME_H;
+    const maxScroll = MAP_H - VIEW.h;
     this.input.on('pointerdown', (p: Phaser.Input.Pointer, over: unknown[]) => {
       if (over.length > 0) return;
       this.dragging = true;
@@ -854,8 +859,8 @@ export class MapScene extends Phaser.Scene {
     if (this.dragging || Math.abs(this.scrollVel) < 0.05 || this.busy) return;
     const f = delta / 16.67;
     const cam = this.cameras.main;
-    cam.scrollY = Phaser.Math.Clamp(cam.scrollY + this.scrollVel * f, 0, MAP_H - GAME_H);
+    cam.scrollY = Phaser.Math.Clamp(cam.scrollY + this.scrollVel * f, 0, MAP_H - VIEW.h);
     this.scrollVel *= Math.pow(0.94, f);
-    if (cam.scrollY <= 0 || cam.scrollY >= MAP_H - GAME_H) this.scrollVel = 0;
+    if (cam.scrollY <= 0 || cam.scrollY >= MAP_H - VIEW.h) this.scrollVel = 0;
   }
 }

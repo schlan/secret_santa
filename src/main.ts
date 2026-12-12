@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import '@fontsource/fredoka/500.css';
 import '@fontsource/fredoka/600.css';
-import { GAME_W, GAME_H } from './config/settings';
+import { VIEW, computeView } from './config/settings';
 import { unlockAudio } from './core/sfx';
 import { BootScene } from './scenes/BootScene';
 import { PasscodeScene } from './scenes/PasscodeScene';
@@ -27,11 +27,12 @@ async function start() {
   } catch {
     /* fall back to system font */
   }
-  new Phaser.Game({
+  computeView();
+  const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'game',
-    width: GAME_W,
-    height: GAME_H,
+    width: VIEW.w,
+    height: VIEW.h,
     backgroundColor: '#1d3557',
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     physics: { default: 'arcade', arcade: { gravity: { x: 0, y: 0 }, debug: false } },
@@ -41,6 +42,37 @@ async function start() {
       MemoryGame, FlappyGame, FetchGame, WhackGame, RunGame, HerdGame, SlideGame, ShellGame, BreakoutGame,
     ],
   });
+  // centre the design area in the (possibly bigger) canvas in every scene
+  const centre = (sc: Phaser.Scene) => {
+    const cam = sc.cameras?.main;
+    if (!cam) return;
+    cam.setViewport(0, 0, VIEW.w, VIEW.h);
+    if (sc.sys.settings.key === 'Map') return; // the map positions its own camera
+    cam.setScroll(-VIEW.offX, -VIEW.offY);
+  };
+  game.events.once(Phaser.Core.Events.READY, () => {
+    for (const sc of game.scene.getScenes(false)) {
+      sc.sys.events.on(Phaser.Scenes.Events.CREATE, () => centre(sc));
+    }
+  });
+  let resizeT = 0;
+  const onResize = () => {
+    clearTimeout(resizeT);
+    resizeT = window.setTimeout(() => {
+      const oldW = VIEW.w;
+      const oldH = VIEW.h;
+      computeView();
+      if (VIEW.w === oldW && VIEW.h === oldH) return;
+      game.scale.setGameSize(VIEW.w, VIEW.h);
+      for (const sc of game.scene.getScenes(true)) {
+        centre(sc);
+        sc.events.emit('view-resize');
+      }
+    }, 150);
+  };
+  window.addEventListener('resize', onResize);
+  window.visualViewport?.addEventListener('resize', onResize);
+
   const unlock = () => unlockAudio();
   window.addEventListener('pointerdown', unlock);
   window.addEventListener('touchend', unlock);

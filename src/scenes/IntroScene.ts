@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_W, GAME_H } from '../config/settings';
+import { GAME_W, GAME_H, BLEED } from '../config/settings';
 import { petById } from '../config/pets';
 import { createPet } from '../core/petArt';
 import { COLORS, outlined, panel, txt } from '../core/ui';
@@ -59,7 +59,7 @@ export class IntroScene extends Phaser.Scene {
     this.finished = false;
     this.typer = undefined;
 
-    const zone = this.add.zone(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H).setInteractive().setDepth(1);
+    const zone = this.add.zone(BLEED.x, BLEED.y, BLEED.w, BLEED.h).setOrigin(0).setInteractive().setDepth(1);
     zone.on('pointerup', () => this.next());
 
     const skip = this.add
@@ -88,7 +88,7 @@ export class IntroScene extends Phaser.Scene {
 
     const bg = add(this.add.graphics());
     bg.fillGradientStyle(p.top, p.top, p.bottom, p.bottom, 1);
-    bg.fillRect(0, 0, GAME_W, GAME_H);
+    bg.fillRect(BLEED.x, BLEED.y, BLEED.w, BLEED.h);
     bg.fillStyle(0xffffff, 0.9).fillEllipse(GAME_W / 2, 960, 800, 220);
 
     // decorative emojis

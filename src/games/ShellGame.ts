@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { BLEED } from '../config/settings';
 import { BaseGame } from '../core/BaseGame';
 import { CATS } from '../config/pets';
 import { headKey } from '../core/petArt';
@@ -72,7 +73,7 @@ export class ShellGame extends BaseGame {
   private drawBackground() {
     const g = this.add.graphics();
     // wall
-    g.fillStyle(0xe9d8b4).fillRect(0, 76, this.W, 500);
+    g.fillStyle(0xe9d8b4).fillRect(BLEED.x, 76, BLEED.w, 500);
     g.fillStyle(0xdcc79b);
     for (let x = 0; x < this.W; x += 60) g.fillRect(x, 76, 2, 500);
     // vintage sign
@@ -94,12 +95,12 @@ export class ShellGame extends BaseGame {
       }
     }
     // counter
-    g.fillStyle(0x9a6a36).fillRect(0, 560, this.W, 40);
-    g.fillStyle(0xb98249).fillRect(0, 560, this.W, 14);
-    g.fillStyle(0x6e4522).fillRect(0, 600, this.W, this.H - 600);
+    g.fillStyle(0x9a6a36).fillRect(BLEED.x, 560, BLEED.w, 40);
+    g.fillStyle(0xb98249).fillRect(BLEED.x, 560, BLEED.w, 14);
+    g.fillStyle(0x6e4522).fillRect(BLEED.x, 600, BLEED.w, this.H - 600 + 400);
     g.fillStyle(0x5d3a1c);
     for (let x = 0; x < this.W; x += 90) g.fillRect(x, 600, 4, this.H - 600);
-    g.fillStyle(0x000000, 0.15).fillRect(0, 600, this.W, 14);
+    g.fillStyle(0x000000, 0.15).fillRect(BLEED.x, 600, BLEED.w, 14);
   }
 
   private makeBox(x: number, w: number, creatureId: string): Box {

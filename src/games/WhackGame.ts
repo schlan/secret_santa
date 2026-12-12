@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { BLEED } from '../config/settings';
 import { BaseGame } from '../core/BaseGame';
 import { CATS, DOGS } from '../config/pets';
 import { createPet } from '../core/petArt';
@@ -92,7 +93,7 @@ export class WhackGame extends BaseGame {
     const H = this.H;
     const g = this.add.graphics().setDepth(0);
     // sky
-    g.fillStyle(0xbfe3f5).fillRect(0, 0, W, 330);
+    g.fillStyle(0xbfe3f5).fillRect(BLEED.x, BLEED.y, BLEED.w, 330 - BLEED.y);
     // church tower (center-left, behind houses)
     const tx = 150;
     g.fillStyle(0xf3ead2).fillRect(tx - 36, 120, 72, 220);
@@ -121,14 +122,14 @@ export class WhackGame extends BaseGame {
       }
     }
     // cobblestones
-    g.fillStyle(0xc9c1b3).fillRect(0, 330, W, H - 330);
+    g.fillStyle(0xc9c1b3).fillRect(BLEED.x, 330, BLEED.w, H - 330 + 400);
     const cs = [0xb9b09f, 0xd5cdbf, 0xaaa291, 0xc2baa8];
     for (let y = 336, row = 0; y < H; y += 26, row++) {
       for (let x = row % 2 ? -20 : 0; x < W; x += 40) {
         g.fillStyle(cs[(x / 40 + row * 3 + 8) % 4 | 0]).fillRoundedRect(x + 2, y, 36, 22, 8);
       }
     }
-    g.fillStyle(0x000000, 0.12).fillRect(0, 328, W, 8);
+    g.fillStyle(0x000000, 0.12).fillRect(BLEED.x, 328, BLEED.w, 8);
     // bunting
     const bc = [0xe63946, 0xffd166, 0xffffff, 0x2a9d8f];
     g.lineStyle(3, 0x333333).beginPath().moveTo(0, 140).lineTo(W, 150).strokePath();

@@ -26,3 +26,29 @@ export const HAS_FAMILY_PHOTO = false;
  * Everyone else gets the family finale without presents. Stephi's link: <site>/?fuer=<GIFT_KEY>
  */
 export const GIFT_KEY = 'oANpbAJwv1XI';
+
+// ---------------------------------------------------------------------------------------------
+// Full-screen layout. Every scene is designed for the GAME_W × GAME_H area. The canvas is made
+// as big as needed to fill the phone screen exactly: the design area sits in the middle, and the
+// extra strip (left/right on wide screens, top/bottom on tall ones) shows the scene's extended
+// background. VIEW is updated on resize (see main.ts).
+/** a rectangle generous enough to cover any visible area, in design coordinates */
+export const BLEED = { x: -160, y: -200, w: GAME_W + 320, h: GAME_H + 400 };
+
+export const VIEW = { w: GAME_W, h: GAME_H, offX: 0, offY: 0 };
+
+export function computeView() {
+  const vv = window.visualViewport;
+  const sw = vv?.width || window.innerWidth || GAME_W;
+  const sh = vv?.height || window.innerHeight || GAME_H;
+  const aspect = sh / sw;
+  let w = GAME_W;
+  let h = GAME_H;
+  if (aspect >= GAME_H / GAME_W) h = Math.round(Math.min(GAME_W * aspect, 1320));
+  else w = Math.round(Math.min(GAME_H / aspect, GAME_W + 2 * 110));
+  VIEW.w = w;
+  VIEW.h = h;
+  VIEW.offX = Math.round((w - GAME_W) / 2);
+  VIEW.offY = Math.round((h - GAME_H) / 2);
+  return VIEW;
+}

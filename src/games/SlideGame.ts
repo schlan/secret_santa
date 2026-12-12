@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { BLEED } from '../config/settings';
 import { BaseGame } from '../core/BaseGame';
 import { PETS } from '../config/pets';
 import { headKey } from '../core/petArt';
@@ -141,7 +142,7 @@ export class SlideGame extends BaseGame {
   private drawBackground() {
     const g = this.add.graphics();
     // stone wall
-    g.fillStyle(0x7d7a84).fillRect(0, 0, this.W, this.H);
+    g.fillStyle(0x7d7a84).fillRect(BLEED.x, BLEED.y, BLEED.w, this.H - BLEED.y + 400);
     const bh = 54;
     for (let r = 0; r * bh < this.H; r++) {
       const off = r % 2 ? 0 : 45;
@@ -150,7 +151,7 @@ export class SlideGame extends BaseGame {
         g.fillStyle(0x6f6c78 + k * 0x040404).fillRoundedRect(x + 2, r * bh + 2, 86, bh - 4, 6);
       }
     }
-    g.fillStyle(0x000000, 0.18).fillRect(0, 0, this.W, this.H);
+    g.fillStyle(0x000000, 0.18).fillRect(BLEED.x, BLEED.y, BLEED.w, this.H - BLEED.y + 400);
     // stained glass windows
     const win = (cx: number, top: number, w: number, h: number) => {
       const cols = [0xe63946, 0x4895ef, 0xffd166, 0x2a9d8f, 0x9b5de5, 0xf4a261];
@@ -176,7 +177,7 @@ export class SlideGame extends BaseGame {
     win(this.W - 80, 100, 90, 120);
     win(this.W / 2, 108, 70, 90);
     // floor stones below board
-    g.fillStyle(0x4b4854).fillRect(0, 800, this.W, 280);
+    g.fillStyle(0x4b4854).fillRect(BLEED.x, 800, BLEED.w, 680);
     g.lineStyle(3, 0x3a3844);
     for (let x = 0; x < this.W; x += 90) g.lineBetween(x, 800, x - 20, this.H);
     g.lineBetween(0, 800, this.W, 800);

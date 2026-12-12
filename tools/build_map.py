@@ -30,7 +30,8 @@ def proj(lat, lon):
     return (W / 2 + (lon - LON_C) * M_LON * S, (LAT_TOP - lat) * M_LAT * S)
 
 
-VIEW = box(-40, -40, W + 40, H + 40)
+PAD_X = 120  # extra map on both sides so wide phone screens are filled
+VIEW = box(-PAD_X, -40, W + PAD_X, H + 40)
 
 # ------------------------------------------------------------------ stations (geo targets, snapped to the path network)
 STATIONS = [
@@ -373,7 +374,7 @@ def main(srcs, dst):
     def in_clearing(x, y):
         return any((x - bx) ** 2 + (y - by) ** 2 < br * br for bx, by, br in blobs)
     for gy in range(0, H, step):
-        for gx in range(0, W, step):
+        for gx in range(-PAD_X, W + PAD_X, step):
             x = gx + rnd.uniform(0, step)
             y = gy + rnd.uniform(0, step)
             if in_clearing(x, y) and rnd.random() < 0.85:

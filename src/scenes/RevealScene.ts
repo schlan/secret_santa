@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_W, GAME_H, FINAL_MESSAGE, WHATSAPP_NUMBER } from '../config/settings';
+import { GAME_W, GAME_H, FINAL_MESSAGE, WHATSAPP_NUMBER, BLEED } from '../config/settings';
 import { PETS } from '../config/pets';
 import { createPet } from '../core/petArt';
 import { COLORS, button, confetti, outlined, panel, txt } from '../core/ui';
@@ -119,7 +119,7 @@ export class RevealScene extends Phaser.Scene {
     // night sky + snowy ground
     const bg = this.add.graphics().setDepth(0);
     bg.fillGradientStyle(0x0f1f3a, 0x0f1f3a, 0x3d6f9a, 0x3d6f9a, 1);
-    bg.fillRect(0, 0, GAME_W, GAME_H);
+    bg.fillRect(BLEED.x, BLEED.y, BLEED.w, BLEED.h);
     for (let i = 0; i < 50; i++) {
       const s = this.add
         .image(Phaser.Math.Between(8, GAME_W - 8), Phaser.Math.Between(10, 600), 'star')
@@ -418,7 +418,7 @@ export class RevealScene extends Phaser.Scene {
     this.cardOpen = true;
     const gift = GIFTS[choice];
     const objs = this.cardObjs;
-    const dim = this.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x000000, 0.65).setDepth(200).setInteractive();
+    const dim = this.add.rectangle(BLEED.x, BLEED.y, BLEED.w, BLEED.h, 0x000000, 0.65).setOrigin(0).setDepth(200).setInteractive();
     const card = panel(this, GAME_W / 2, 480, 480, 660, COLORS.cream).setDepth(201);
     const title = this.add.text(GAME_W / 2, 200, gift.label, txt(34, COLORS.red)).setOrigin(0.5).setDepth(202);
     const ill = this.illustration(choice, GAME_W / 2, 340, 0.95).setDepth(202);

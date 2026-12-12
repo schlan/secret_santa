@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_W, GAME_H } from '../config/settings';
+import { GAME_W, GAME_H, BLEED } from '../config/settings';
 import { PETS } from '../config/pets';
 import { createPet } from '../core/petArt';
 import { sfx } from '../core/sfx';
@@ -17,7 +17,7 @@ export class FinaleScene extends Phaser.Scene {
   create() {
     // night sky
     const bg = this.add.graphics();
-    bg.fillGradientStyle(0x0b1d3a, 0x0b1d3a, 0x2e5b8a, 0x2e5b8a, 1).fillRect(0, 0, GAME_W, GAME_H);
+    bg.fillGradientStyle(0x0b1d3a, 0x0b1d3a, 0x2e5b8a, 0x2e5b8a, 1).fillRect(BLEED.x, BLEED.y, BLEED.w, BLEED.h);
     for (let i = 0; i < 70; i++) {
       const s = this.add.image(Phaser.Math.Between(0, GAME_W), Phaser.Math.Between(0, 640), 'star')
         .setScale(Phaser.Math.FloatBetween(0.12, 0.35)).setAlpha(Phaser.Math.FloatBetween(0.4, 1));

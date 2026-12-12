@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { BLEED } from '../config/settings';
 import { BaseGame } from '../core/BaseGame';
 import { createPet } from '../core/petArt';
 import { sfx } from '../core/sfx';
@@ -84,10 +85,10 @@ export class BreakoutGame extends BaseGame {
     this.refreshHud();
 
     this.cursors = this.input.keyboard?.createCursorKeys();
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => (this.targetX = p.x));
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => (this.targetX = p.x));
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => (this.targetX = p.worldX));
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => (this.targetX = p.worldX));
     this.input.on('pointerup', (p: Phaser.Input.Pointer) => {
-      this.targetX = p.x;
+      this.targetX = p.worldX;
       this.launch();
     });
     this.input.keyboard?.on('keydown-SPACE', () => this.launch());
@@ -148,12 +149,12 @@ export class BreakoutGame extends BaseGame {
   private drawRoom() {
     const g = this.add.graphics().setDepth(-20);
     // wall
-    g.fillStyle(0x6a3f4a).fillRect(0, 0, this.W, 760);
+    g.fillStyle(0x6a3f4a).fillRect(BLEED.x, BLEED.y, BLEED.w, 760 - BLEED.y);
     g.fillStyle(0x5a3440);
     for (let x = 0; x < this.W; x += 54) g.fillRect(x, 0, 24, 760);
-    g.fillStyle(0x3b2220).fillRect(0, 740, this.W, 24);
+    g.fillStyle(0x3b2220).fillRect(BLEED.x, 740, BLEED.w, 24);
     // wooden floor
-    g.fillStyle(0x8a5a35).fillRect(0, 764, this.W, this.H - 764);
+    g.fillStyle(0x8a5a35).fillRect(BLEED.x, 764, BLEED.w, this.H - 764 + 400);
     g.lineStyle(3, 0x6b4223);
     for (let y = 764; y < this.H; y += 52) g.lineBetween(0, y, this.W, y);
     for (let y = 764, r = 0; y < this.H; y += 52, r++) for (let x = (r % 2) * 70; x < this.W; x += 140) g.lineBetween(x, y, x, y + 52);

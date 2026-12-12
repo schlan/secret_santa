@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_W, GAME_H, PASSCODES } from '../config/settings';
+import { GAME_W, GAME_H, PASSCODES, BLEED, VIEW } from '../config/settings';
 import { createPet } from '../core/petArt';
 import { COLORS, FONT, button, confetti, outlined, panel, txt } from '../core/ui';
 import { Save } from '../core/save';
@@ -24,7 +24,7 @@ export class PasscodeScene extends Phaser.Scene {
     // night sky
     const bg = this.add.graphics();
     bg.fillGradientStyle(0x14243f, 0x14243f, 0x457b9d, 0x457b9d, 1);
-    bg.fillRect(0, 0, GAME_W, GAME_H);
+    bg.fillRect(BLEED.x, BLEED.y, BLEED.w, BLEED.h);
     for (let i = 0; i < 40; i++) {
       const s = this.add
         .image(Phaser.Math.Between(10, GAME_W - 10), Phaser.Math.Between(20, 700), 'star')
@@ -103,6 +103,7 @@ export class PasscodeScene extends Phaser.Scene {
     document.body.appendChild(el);
     this.input_ = el;
     this.placeInput();
+    this.events.on('view-resize', this.resizeFn);
     window.addEventListener('resize', this.resizeFn);
     window.visualViewport?.addEventListener('resize', this.resizeFn);
     this.scale.on('resize', this.resizeFn);
@@ -115,15 +116,15 @@ export class PasscodeScene extends Phaser.Scene {
     const el = this.input_;
     if (!el) return;
     const r = this.game.canvas.getBoundingClientRect();
-    const k = r.width / GAME_W;
+    const k = r.width / VIEW.w;
     const w = 410 * k;
     const h = 76 * k;
     const st = el.style;
     st.position = 'fixed';
     st.zIndex = '10';
     st.boxSizing = 'border-box';
-    st.left = `${r.left + (GAME_W / 2) * k - w / 2}px`;
-    st.top = `${r.top + 580 * k - h / 2}px`;
+    st.left = `${r.left + (VIEW.offX + GAME_W / 2) * k - w / 2}px`;
+    st.top = `${r.top + (VIEW.offY + 580) * k - h / 2}px`;
     st.width = `${w}px`;
     st.height = `${h}px`;
     st.fontFamily = FONT;
@@ -176,6 +177,7 @@ export class PasscodeScene extends Phaser.Scene {
     window.removeEventListener('resize', this.resizeFn);
     window.visualViewport?.removeEventListener('resize', this.resizeFn);
     this.scale.off('resize', this.resizeFn);
+    this.events.off('view-resize', this.resizeFn);
     if (this.input_) {
       this.input_.remove();
       this.input_ = null;
